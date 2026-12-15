@@ -1,0 +1,190 @@
+{$CLEO .cs}
+{$USE CLEO}
+{$USE file}
+0000: NOP
+script_name 'STREAM'
+:MAIN_LOOP
+wait 3000
+if 0256: is_player_playing 0
+then
+    01F5: 0@ = get_player_char 0
+    if 056D: does_char_exist 0@
+    then
+        gosub @PROCESS_QUEUE
+    end
+end
+jump @MAIN_LOOP
+:PROCESS_QUEUE
+if 0AAB: does_file_exist "queue.txt"
+then
+    if 0A9A: 1@ = open_file "queue.txt" mode "rt"
+    then
+        0AC8: 2@ = allocate_memory 64
+        if 0AD7: read_string_from_file 1@ to 2@ size 64
+        then
+            0A9B: close_file 1@
+            0B00: delete_file "queue.txt"
+            if 0AD4: 3@ = scan_string 2@ format "%s" 4@v
+            then
+                if 05AE: 4@v == "die"
+                then
+                    05BE: task_die 0@
+                    0ACD: print_string_now "CARTA: MUERTE INSTANTANEA" 3000
+                end
+                if 05AE: 4@v == "heal"
+                then
+                    0223: set_char_health 0@ 100
+                    035F: add_armour_to_char 0@ 100
+                    010D: alter_wanted_level 0 0
+                    0109: add_score 0 15000
+                    if 00DF: is_char_in_any_car 0@
+                    then
+                        03C0: 14@ = store_car_char_is_in_no_save 0@
+                        0A30: fix_car 14@
+                        0224: set_car_health 14@ 1000
+                    end
+                    0ACD: print_string_now "SALUD, CHALECO, CASH Y LIBRE" 3000
+                end
+                if 05AE: 4@v == "tank"
+                then
+                    0247: request_model 432
+                    while 8248: not has_model_loaded 432
+                        wait 0
+                    end
+                    04C4: 10@, 11@, 12@ = get_offset_from_char_in_world_coords 0@ 0.0 6.0 2.0
+                    00A5: 13@ = create_car 432 at 10@ 11@ 12@
+                    020A: lock_car_doors 13@ 1
+                    0249: mark_model_as_no_longer_needed 432
+                    0ACD: print_string_now "CARTA: TANQUE RHINO" 3000
+                end
+                if 05AE: 4@v == "wanted"
+                then
+                    01F0: set_max_wanted_level 6
+                    010E: alter_wanted_level_no_drop 0 6
+                    0ACD: print_string_now "CARTA: 6 ESTRELLAS" 3000
+                end
+                if 05AE: 4@v == "minigun"
+                then
+                    0247: request_model 362
+                    while 8248: not has_model_loaded 362
+                        wait 0
+                    end
+                    01B2: give_weapon_to_char 0@ 38 1000
+                    01B9: set_current_char_weapon 0@ 38
+                    0ACD: print_string_now "CARTA: MINIGUN RECIBIDA" 3000
+                end
+                if 05AE: 4@v == "fix_car"
+                then
+                    if 00DF: is_char_in_any_car 0@
+                    then
+                        03C0: 14@ = store_car_char_is_in_no_save 0@-
+                        0224: set_car_health 14@ 1000
+                        0ACD: print_string_now "CARTA: VEHICULO REPARADO" 3000
+                    else
+                        0ACD: print_string_now "QUE PENDEJO NO ESTÁ EN UN CARRO CFFF" 5000
+                    end
+                end
+                if 05AE: 4@v == "explode_car"
+                then
+                    if 00DF: is_char_in_any_car 0@
+                    then
+                        03C0: 14@ = store_car_char_is_in_no_save 0@
+                        020B: explode_car 14@
+                        0ACD: print_string_now "CARTA: EXPLOSION DE AUTO" 3000
+                    else
+                        0ACD: print_string_now "QUE PENDEJO NO ESTÁ EN UN CARRO CFFF" 5000
+                    end
+                end
+                if 05AE: 4@v == "give_money"
+                then
+                    0109: add_score 0 75000
+                    0ACD: print_string_now "CARTA: +$75,000" 3000
+                end
+                if 05AE: 4@v == "take_money"
+                then
+                    0109: add_score 0 -75000
+                    0ACD: print_string_now "CARTA: -$75,000" 3000
+                end
+                if 05AE: 4@v == "freeze"
+                then
+                    0ACD: print_string_now "CARTA: CONGELADO (15s)" 3000
+                    01B4: set_player_control 0 0
+                    04D7: freeze_char_position 0@ 1
+                    wait 15000
+                    04D7: freeze_char_position 0@ 0
+                    01B4: set_player_control 0 1
+                end
+                if 05AE: 4@v == "low_gravity"
+                then
+                    0ACD: print_string_now "CARTA: GRAVEDAD BAJA (60s)" 3000
+                    15@ = 0.001 
+                    0A8C: write_memory 0x863984 size 4 value 15@ vp 0
+                    wait 60000
+                    15@ = 0.008
+                    0A8C: write_memory 0x863984 size 4 value 15@ vp 0
+                end
+                if 05AE: 4@v == "toggle_chaos"
+                then
+                    if 31@ == 0
+                    then
+                        31@ = 1
+                        06C8: set_la_riots 1
+                        0ACD: print_string_now "CARTA: MODO CAOS [ACTIVADO]" 3000
+                    else
+                        31@ = 0
+                        06C8: set_la_riots 0
+                        0ACD: print_string_now "CARTA: MODO CAOS [DESACTIVADO]" 3000
+                    end
+                end
+                if 05AE: 4@v == "drunk"
+                then
+                    0ACD: print_string_now "CARTA: MODO BORRACHO (45s)" 3000
+                    052C: set_player_drunkenness 0 255
+                    wait 45000
+                    052C: set_player_drunkenness 0 0
+                end
+                if 05AE: 4@v == "boost"
+                then
+                    if 00DF: is_char_in_any_car 0@
+                    then
+                        03C0: 14@ = store_car_char_is_in_no_save 0@
+                        04BA: set_car_forward_speed 14@ 99.0
+                        0ACD: print_string_now "CARTA: SUPER TURBOOOO" 3000
+                    else
+                        0ACD: print_string_now "QUE PENDEJO NO ESTÁ EN UN CARRO CFFF" 5000
+                    end
+                end
+                if 05AE: 4@v == "slow"
+                then
+                    0ACD: print_string_now "CARTA: CAMARA LENTA (20s)" 3000
+                    015D: set_time_scale 0.25
+                    wait 20000
+                    015D: set_time_scale 1.0
+                end
+                if 05AE: 4@v == "fast"
+                then
+                    0ACD: print_string_now "CARTA: AQUI VIENE AUDAZ (20s)" 3000
+                    015D: set_time_scale 4.0
+                    wait 80000
+                    015D: set_time_scale 1.0
+                end
+                if 05AE: 4@v == "storm"
+                then
+                    01B5: force_weather_now 8
+                    0ACD: print_string_now "CARTA: TORMENTA" 3000
+                end
+                if 05AE: 4@v == "jetpack"
+                then
+                    07A7: task_jetpack 0@
+                    0ACD: print_string_now "CARTA: JETPACK" 3000
+                end
+            end
+            0AC9: free_memory 2@
+        else
+            0A9B: close_file 1@
+            0B00: delete_file "queue.txt"
+            0AC9: free_memory 2@
+        end
+    end
+end
+return

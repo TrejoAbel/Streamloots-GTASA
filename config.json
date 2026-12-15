@@ -1,0 +1,20 @@
+{
+  "die": "die",
+  "heal": "heal",
+  "tank": "tank",
+  "wanted":"wanted",
+  "minigun":"minigun",
+  "fix_car":"fix_car",
+  "explode_car":"explode_car",
+  "give_money":"give_money",
+  "take_money":"take_money",
+  "freeze":"freeze",
+  "low_gravity":"low_gravity",
+  "toggle_chaos":"toggle_chaos",
+  "drunk":"drunk",
+  "boost":"boost",
+  "slow":"slow",
+  "fast":"fast",
+  "storm":"storm",
+  "jetpack":"jetpack"
+}
